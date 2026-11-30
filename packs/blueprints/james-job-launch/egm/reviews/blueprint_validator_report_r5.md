@@ -1,0 +1,7 @@
+# Blueprint validator report, round 5 (2026-11-30)
+
+Validator: the-architect `blueprint-validator`, fresh context, model pin openai-codex/gpt-6.1-sol, read-only. VERDICT: FAIL. COUNTS: Blocker 7 | Major 5 | Minor 2.
+
+Blockers: B1 advance_rate_pct not in the manifest acceptance or the design's verdict schema; B2 JL_GATE_MODE and JL_ROOT are invoked but never specified or assigned to a task; B3 the global gate validates the wrong pack and ledger (--dir "$D" without --run/--ledger; R captured from the wrong command); B4 E4-T2 uses mktemp (a file) then writes $D/env.json, score runs unguarded under set -e, and scoring outputs go to a temp root while later checks read repo files; B5 release verify commits after the tag; B6 the no-GitHub-network claim is not enforced (deny list blocks only three write commands; git remote reads allowed); B7 verify_inputs.py allowlist() does not compare the discovered file set with the exact expected set (Lucy list has 11 names, not 43).
+Majors: M1 malformed path span in blueprint:285 and epic:268; M2 .script.lock sidecars absent from file inventories (15 artifacts, not 12); M3 manifest/epic acceptance and verify drift (E1-T2, E3-T9, E3-T10, E3-T11, E3-T5 launcher invocation missing from tasks.json); M4 L4b tag v0.1.0-pack not used by L5, L7 or deployment; M5 the tomllib verify has no allow rule.
+Minors: 33-row sentence outside E5-T2's epic Do; Windmill exception in the epic footer.

@@ -1,0 +1,5 @@
+summary: Prepare daily drafts
+description: Runs the local project CLI in the worker container.
+kind: script
+lock: '!inline f/james_launch/scripts/daily.script.lock'
+schema: {type: object, properties: {}, required: []}

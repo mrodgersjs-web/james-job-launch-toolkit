@@ -1,0 +1,69 @@
+name: james-launch-windmill
+x-wm: &wm
+  image: ghcr.io/windmill-labs/windmill:1.891.0
+  depends_on:
+    db: {condition: service_healthy}
+x-db-env: &db-env
+  DATABASE_URL: postgres://postgres:${WM_DB_PASSWORD:?Set WM_DB_PASSWORD}@db:5432/windmill
+services:
+  db:
+    image: postgres:18
+    shm_size: 1g
+    environment:
+      POSTGRES_DB: windmill
+      POSTGRES_PASSWORD: ${WM_DB_PASSWORD:?Set WM_DB_PASSWORD}
+    volumes: [db_data:/var/lib/postgresql]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U postgres -d windmill]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  windmill_server:
+    <<: *wm
+    environment:
+      <<: *db-env
+      MODE: server
+      BASE_URL: http://localhost:8000
+    ports: ['127.0.0.1:8000:8000']
+    volumes: [worker_logs:/tmp/windmill/logs]
+  windmill_worker:
+    depends_on:
+      db: {condition: service_healthy}
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM ghcr.io/windmill-labs/windmill:1.891.0
+        COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
+    environment:
+      <<: *db-env
+      MODE: worker
+      WORKER_GROUP: default
+      DISABLE_NSJAIL: 'true'
+      JL_ROOT: /workspace/james-job-launch
+      UV_PROJECT_ENVIRONMENT: /tmp/windmill/cache/james-launch-venv
+      UV_FROZEN: 'true'
+      JL_LLM_BASE_URL: ${JL_LLM_BASE_URL:-}
+      JL_LLM_API_KEY: ${JL_LLM_API_KEY:-}
+      JL_LLM_MODEL: ${JL_LLM_MODEL:-}
+      JL_OFFLINE: ${JL_OFFLINE:-}
+      JL_GATE_HOST: ${JL_GATE_HOST:-}
+      JL_GATE_MODE: ${JL_GATE_MODE:-}
+      MIROFISH_URL: ${MIROFISH_URL:-}
+      WHITELIST_ENVS: JL_ROOT,UV_PROJECT_ENVIRONMENT,UV_FROZEN,JL_LLM_BASE_URL,JL_LLM_MODEL,JL_LLM_API_KEY,JL_OFFLINE,JL_GATE_HOST,JL_GATE_MODE,MIROFISH_URL
+    mem_limit: 2048m
+    volumes:
+      - ../../:/workspace/james-job-launch
+      - worker_cache:/tmp/windmill/cache
+      - worker_logs:/tmp/windmill/logs
+  windmill_worker_native:
+    <<: *wm
+    environment:
+      <<: *db-env
+      MODE: worker
+      WORKER_GROUP: native
+      NATIVE_MODE: 'true'
+      SLEEP_QUEUE: '200'
+volumes:
+  db_data: {}
+  worker_cache: {}
+  worker_logs: {}

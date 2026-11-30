@@ -1,0 +1,442 @@
+{
+  "schema": "james-launch/rubric/v1",
+  "name": "James Loehr 40-criterion job questionnaire",
+  "version": "1.0",
+  "date": "2026-11-30",
+  "scoring": {
+    "scale": "0 to 10 per criterion",
+    "anchors": {
+      "0": "absent or disqualifying",
+      "5": "present but weaker than the posting asks",
+      "10": "the requirement is met by a confirmed fact with a figure"
+    },
+    "evidence_rule": "A 9 or 10 is valid only when the scorer cites a fact id from james-facts.json, a quote from the posting, or a research record. Without evidence the score is capped at 8.",
+    "na_rule": "When the criterion's source cannot answer it, mark na=true and drop it from the weighted mean. Industry criteria are N/A off-industry: B2 (rental, mobility, fleet services) is N/A for postings outside that industry and B3 (hospitality, venue, concessions) is N/A for postings outside that industry; B5 carries the lane distance for every posting. H3 measures James's most recent OPERATIONS role (Managing Director Denver, Sep 2023 to Sep 2026), never the Founder role. A row needs 30 or more scored criteria or it is tier C.",
+    "fit_groups": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "H1",
+      "H3",
+      "H5"
+    ],
+    "actionability_groups": [
+      "F",
+      "G",
+      "H2"
+    ],
+    "tiers": {
+      "A": "fit composite >= 9.0, no fit criterion below 7, at least 12 criteria at 9 or 10",
+      "B": "fit composite >= 8.0, no fit criterion below 6",
+      "C": "anything else; eligible only to fill a shortfall and always flagged"
+    },
+    "composites": "fit = weighted mean of fit criteria; actionability = weighted mean of actionability criteria; weights normalized within each composite",
+    "repeatability": "scores are computed once per role per run and stored with a hash of the role record; a new run on identical input may move a criterion by at most one point"
+  },
+  "groups": {
+    "A": {
+      "name": "Role match",
+      "composite": "fit"
+    },
+    "B": {
+      "name": "Industry match",
+      "composite": "fit"
+    },
+    "C": {
+      "name": "Requirements match",
+      "composite": "fit"
+    },
+    "D": {
+      "name": "Leadership shape",
+      "composite": "fit"
+    },
+    "E": {
+      "name": "Outcomes demanded",
+      "composite": "fit"
+    },
+    "F": {
+      "name": "Location and logistics",
+      "composite": "actionability"
+    },
+    "G": {
+      "name": "Market demand",
+      "composite": "actionability"
+    },
+    "H": {
+      "name": "Win probability",
+      "composite": "mixed"
+    }
+  },
+  "criteria": [
+    {
+      "id": "A1",
+      "question": "Does the title level match Managing Director or VP scope?",
+      "weight": 3,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Title in the target list (Managing Director, VP Operations, Regional VP Operations, Regional Director of Operations, Director of Operations multi-unit, General Manager multi-site)",
+      "to_reach_9": "One level off: show the scope equivalence from the posting"
+    },
+    {
+      "id": "A2",
+      "question": "Is the scope multi-site (20 or more sites, units or venues, or a stated region)?",
+      "weight": 3,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "20 or more sites or a stated region",
+      "to_reach_9": "Fewer sites named: cite F-DEN-01 (37 operations)"
+    },
+    {
+      "id": "A3",
+      "question": "Does the role own a P&L of $50M or more?",
+      "weight": 3,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "$50M or more P&L named in the posting",
+      "to_reach_9": "No revenue named: cite F-DEN-01 ($65-95M)"
+    },
+    {
+      "id": "A4",
+      "question": "Is the headcount scale 300 or more employees or 20 or more managers?",
+      "weight": 3,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "300 or more employees or 20 or more managers named",
+      "to_reach_9": "None named: cite F-DEN-02"
+    },
+    {
+      "id": "A5",
+      "question": "Does the role carry fleet, asset or inventory management responsibility?",
+      "weight": 3,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Fleet or asset P&L named",
+      "to_reach_9": "No fleet in the role: cite F-FM-01 utilization record"
+    },
+    {
+      "id": "B1",
+      "question": "Is the operating environment an airport or travel hub?",
+      "weight": 2.5,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Airport operations named",
+      "to_reach_9": "Off-airport: cite F-DEN-03"
+    },
+    {
+      "id": "B2",
+      "question": "Is the industry rental, mobility or fleet services?",
+      "weight": 2.5,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Industry match",
+      "to_reach_9": "Other industry: N/A when the posting is outside rental, mobility or fleet services; B5 carries the lane distance"
+    },
+    {
+      "id": "B3",
+      "question": "Is the industry hospitality, venue or concessions?",
+      "weight": 2.5,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Sector match",
+      "to_reach_9": "Not hospitality: N/A when the posting is outside hospitality, venue or concessions; B5 carries the lane distance"
+    },
+    {
+      "id": "B4",
+      "question": "Does the role run a high-volume customer flow with CX metrics named?",
+      "weight": 2.5,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "NPS or CSAT named",
+      "to_reach_9": "No metric named: cite F-DEN-04"
+    },
+    {
+      "id": "B5",
+      "question": "How far is the lane from his core (airport, rental, fleet)?",
+      "weight": 2.5,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Core lane scores 10, adjacent one 7, adjacent two 5",
+      "to_reach_9": "n/a"
+    },
+    {
+      "id": "C1",
+      "question": "Are the years of multi-site leadership required 15 or fewer?",
+      "weight": 3,
+      "source": "P",
+      "method": "rule",
+      "rule": "years_required <= 15 -> 10; <= 18 -> 9; else 6",
+      "evidence_9_10": "15 or fewer years asked (he has 18+)",
+      "to_reach_9": "More years or a sector-specific year count asked"
+    },
+    {
+      "id": "C2",
+      "question": "Is the education requirement met?",
+      "weight": 3,
+      "source": "P",
+      "method": "rule",
+      "rule": "none or bachelor's -> 10; graduate degree -> 4",
+      "evidence_9_10": "Bachelor's or none required",
+      "to_reach_9": "Graduate degree asked (question for James)"
+    },
+    {
+      "id": "C3",
+      "question": "Does the posting name systems he has used?",
+      "weight": 3,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "UKG, Blue Yonder, Medallia or Microsoft named",
+      "to_reach_9": "Other systems named: list them"
+    },
+    {
+      "id": "C4",
+      "question": "Are there required certifications or licenses he lacks?",
+      "weight": 3,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "None required",
+      "to_reach_9": "Each named credential he does not hold"
+    },
+    {
+      "id": "C5",
+      "question": "Does the role need functional experience he has (P&L, revenue management, pricing, labor standards)?",
+      "weight": 3,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "3 or more of the four named",
+      "to_reach_9": "Each required function missing from the fact base"
+    },
+    {
+      "id": "D1",
+      "question": "Are union labor relations in scope?",
+      "weight": 2,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Named as required",
+      "to_reach_9": "Non-union environment scores 5, not a gap"
+    },
+    {
+      "id": "D2",
+      "question": "Are manager development or bench building in scope?",
+      "weight": 2,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Named",
+      "to_reach_9": "Not mentioned: cite F-DEN-05"
+    },
+    {
+      "id": "D3",
+      "question": "Are there 5 or more direct reports at manager or director level?",
+      "weight": 2,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "5 or more",
+      "to_reach_9": "Fewer or unnamed"
+    },
+    {
+      "id": "D4",
+      "question": "Is there governance complexity (franchise, concession, matrix)?",
+      "weight": 2,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Named",
+      "to_reach_9": "n/a"
+    },
+    {
+      "id": "D5",
+      "question": "Does the role demand turnaround, peak-season or crisis leadership?",
+      "weight": 2,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Named",
+      "to_reach_9": "Not demanded: cite F-FM-02"
+    },
+    {
+      "id": "E1",
+      "question": "Is a growth or market-share outcome demanded?",
+      "weight": 2.5,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Named",
+      "to_reach_9": "Not demanded: cite F-DEN-06"
+    },
+    {
+      "id": "E2",
+      "question": "Is a margin or cost outcome demanded?",
+      "weight": 2.5,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Named",
+      "to_reach_9": "Not demanded: cite F-DEN-07"
+    },
+    {
+      "id": "E3",
+      "question": "Is a customer experience outcome demanded with a metric?",
+      "weight": 2.5,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Named with a metric",
+      "to_reach_9": "No metric named"
+    },
+    {
+      "id": "E4",
+      "question": "Is an operational metric outcome demanded (utilization, speed, NPS)?",
+      "weight": 2.5,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Named with a metric",
+      "to_reach_9": "No metric: cite F-FM-01 or F-DEN-04"
+    },
+    {
+      "id": "E5",
+      "question": "Is a team or retention outcome demanded?",
+      "weight": 2.5,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Named",
+      "to_reach_9": "Not named: cite F-DEN-05"
+    },
+    {
+      "id": "F1",
+      "question": "Is the location one he accepts (Denver, remote, or a state he names)?",
+      "weight": 2,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Denver or remote",
+      "to_reach_9": "State not on his list (question 24)"
+    },
+    {
+      "id": "F2",
+      "question": "Is remote or hybrid work allowed?",
+      "weight": 2,
+      "source": "P",
+      "method": "rule",
+      "rule": "remote -> 10; hybrid -> 7; on-site -> 5",
+      "evidence_9_10": "Remote",
+      "to_reach_9": "n/a"
+    },
+    {
+      "id": "F3",
+      "question": "Is travel 25% or less?",
+      "weight": 2,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "25% or less",
+      "to_reach_9": "Travel above 50%"
+    },
+    {
+      "id": "F4",
+      "question": "Is the on-site start compatible with relocation?",
+      "weight": 2,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Relocation accepted or remote",
+      "to_reach_9": "Immediate local residency required"
+    },
+    {
+      "id": "F5",
+      "question": "Does the region match where he has led (CO, TX, FL, Midwest)?",
+      "weight": 2,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "Same region",
+      "to_reach_9": "New region"
+    },
+    {
+      "id": "G1",
+      "question": "How recent is the posting?",
+      "weight": 1.5,
+      "source": "P",
+      "method": "rule",
+      "rule": "days_since_posted <= 7 -> 10; <= 14 -> 9; <= 21 -> 7; <= 30 -> 5; > 30 -> 0",
+      "evidence_9_10": "7 days or less",
+      "to_reach_9": "n/a"
+    },
+    {
+      "id": "G2",
+      "question": "Employer hiring velocity: how many live operations postings does the employer have?",
+      "weight": 1.5,
+      "source": "R",
+      "method": "llm",
+      "evidence_9_10": "3 or more live ops roles found",
+      "to_reach_9": "Fewer found in this run"
+    },
+    {
+      "id": "G3",
+      "question": "How many similar live postings are in this run's research corpus?",
+      "weight": 1.5,
+      "source": "R",
+      "method": "rule",
+      "rule": "count of roles in the corpus with the same lane and a title within one level: >= 5 -> 10; 3-4 -> 8; 1-2 -> 6; 0 -> 4",
+      "evidence_9_10": "5 or more",
+      "to_reach_9": "Fewer in this run"
+    },
+    {
+      "id": "G4",
+      "question": "Is the role a backfill or growth (signal in the posting)?",
+      "weight": 1.5,
+      "source": "P",
+      "method": "llm",
+      "evidence_9_10": "\"Due to growth\" or similar",
+      "to_reach_9": "Not stated"
+    },
+    {
+      "id": "G5",
+      "question": "Is the employer public or 1,000 or more employees?",
+      "weight": 1.5,
+      "source": "R",
+      "method": "llm",
+      "evidence_9_10": "Public or 1,000 or more employees",
+      "to_reach_9": "Small or unknown"
+    },
+    {
+      "id": "H1",
+      "question": "What share of must-haves is matched by confirmed facts?",
+      "weight": 3,
+      "source": "P+F",
+      "method": "rule",
+      "rule": "matched / total must-haves: >= 0.9 -> 10; >= 0.8 -> 9; >= 0.7 -> 7; >= 0.5 -> 5; else 3",
+      "evidence_9_10": "90% or more matched (deterministic count)",
+      "to_reach_9": "Each unmatched must-have"
+    },
+    {
+      "id": "H2",
+      "question": "Is a referral path available (named hiring leader or peer)?",
+      "weight": 3,
+      "source": "N",
+      "method": "rule",
+      "rule": "high-confidence hiring-leader or peer -> 10; medium -> 7; would-report-to-james -> 8; recruiter only -> 6; none -> 2",
+      "evidence_9_10": "A named hiring leader or peer with high confidence",
+      "to_reach_9": "No person found (capture step pending)"
+    },
+    {
+      "id": "H3",
+      "question": "Does his most recent operations role (Managing Director Denver, Sep 2023 to Sep 2026) match 80% or more of the must-haves?",
+      "weight": 3,
+      "source": "F",
+      "method": "llm",
+      "evidence_9_10": "The Denver role matches 80% or more of the must-haves (the Founder role is not counted as the most recent role for fit)",
+      "to_reach_9": "An older role carries the match"
+    },
+    {
+      "id": "H4",
+      "question": "Does the posting value two or more of his differentiators (#1 market share, 18-25% margin, 18 promotions, record utilization)?",
+      "weight": 3,
+      "source": "P+F",
+      "method": "llm",
+      "evidence_9_10": "2 or more valued",
+      "to_reach_9": "Posting values none of them"
+    },
+    {
+      "id": "H5",
+      "question": "How many hard must-haves can he not evidence?",
+      "weight": 3,
+      "source": "P+F",
+      "method": "rule",
+      "rule": "0 -> 10; 1 -> 7; 2 -> 4; >= 3 -> 1",
+      "evidence_9_10": "0 unmet hard must-haves",
+      "to_reach_9": "Each unmet must-have"
+    }
+  ]
+}

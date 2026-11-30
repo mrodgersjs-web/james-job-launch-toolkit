@@ -1,0 +1,9 @@
+summary: Prepare daily drafts
+value:
+  modules:
+    - id: daily
+      value:
+        type: script
+        path: f/james_launch/scripts/daily
+        input_transforms: {}
+schema: {type: object, properties: {}, required: []}

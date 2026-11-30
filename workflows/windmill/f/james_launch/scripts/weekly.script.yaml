@@ -1,0 +1,5 @@
+summary: Read weekly KPIs
+description: Runs the local project CLI in the worker container.
+kind: script
+lock: '!inline f/james_launch/scripts/weekly.script.lock'
+schema: {type: object, properties: {}, required: []}

@@ -1,0 +1,3 @@
+{"at": "2026-11-16T15:00:00Z", "type": "connect_sent", "minutes": 30, "lane": "networking", "sent_at": "2026-11-16T15:00:00Z", "person": "A"}
+{"at": "2026-11-17T15:00:00Z", "type": "dm_sent", "minutes": 30, "lane": "networking", "sent_at": "2026-11-17T15:00:00Z", "person": "B"}
+{"at": "2026-11-30T15:00:00Z", "type": "connect_sent", "minutes": 40, "lane": "networking", "sent_at": "2026-11-30T15:00:00Z", "person": "C"}
