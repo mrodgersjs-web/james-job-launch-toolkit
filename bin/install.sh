@@ -36,8 +36,13 @@ if ! $dry_run; then
     done
     [[ -n $python_cmd ]] || fail 'MISSING_PYTHON: add Python 3.11 or newer (Python 3) to PATH.'
     if ! command -v uv >/dev/null 2>&1; then
-        uv_version=$("$python_cmd" -c 'import json,sys; print(json.load(open(sys.argv[1]))["uv_version"])' \
-            "$source_root/packs/blueprints/james-job-launch/pins.json") || fail 'UV_PIN_NOT_FOUND'
+        pins_file="$source_root/packs/blueprints/james-job-launch/pins.json"
+        [[ -f $pins_file ]] || pins_file="$target/packs/blueprints/james-job-launch/pins.json"
+        uv_pin=0.13.10  # keep in sync with packs/blueprints/james-job-launch/pins.json
+        if [[ -f $pins_file ]]; then
+            uv_version=$("$python_cmd" -c 'import json,sys; print(json.load(open(sys.argv[1]))["uv_version"])' "$pins_file") || uv_version=$uv_pin
+        fi
+        uv_version=${uv_version:-$uv_pin}
         printf 'Pinned install command: curl -LsSf https://astral.sh/uv/%s/install.sh | sh\n' "$uv_version" >&2
         fail 'MISSING_UV: install uv and add it to PATH, then rerun.'
     fi
