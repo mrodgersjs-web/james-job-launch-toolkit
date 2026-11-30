@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -e
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+cd -- "$repo_root"
+if ! command -v uv >/dev/null 2>&1 && [ -x "$HOME/.local/bin/uv" ]; then export PATH="$HOME/.local/bin:$PATH"; fi
+exec uv run --project "$repo_root" james-launch "$@"

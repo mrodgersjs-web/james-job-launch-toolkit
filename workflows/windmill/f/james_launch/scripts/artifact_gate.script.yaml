@@ -1,0 +1,5 @@
+summary: Check local deliverables
+description: Runs the local project CLI in the worker container.
+kind: script
+lock: '!inline f/james_launch/scripts/artifact_gate.script.lock'
+schema: {type: object, properties: {}, required: []}

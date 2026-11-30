@@ -1,0 +1,44 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv sync:*)",
+      "Bash(uv lock:*)",
+      "Bash(uv run pytest:*)",
+      "Bash(uv run james-launch:*)",
+      "Bash(uv run python workflows/windmill/validate.py)",
+      "Bash(python3 bin/verify_inputs.py:*)",
+      "Bash(python3 skills/slopmonster/tools/deslop.py:*)",
+      "Bash(git:*)",
+      "Bash(shasum:*)",
+      "Bash(test:*)",
+      "Bash(ls:*)",
+      "Bash(grep:*)",
+      "Bash(find:*)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(cmp:*)",
+      "Bash(bash bin/verify.sh)",
+      "Bash(bash bin/install.sh:*)",
+      "Bash(mktemp:*)",
+      "Bash(echo:*)",
+      "Bash(wc:*)",
+      "Bash(tr:*)",
+      "Bash(cut:*)",
+      "Bash(bin/james-launch:*)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(git fetch:*)",
+      "Bash(git pull:*)",
+      "Bash(git ls-remote:*)",
+      "Bash(git clone:*)",
+      "Bash(gh:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(ssh:*)",
+      "Bash(npx:*)",
+      "Bash(sc:*)",
+      "Bash(wmill:*)"
+    ]
+  }
+}

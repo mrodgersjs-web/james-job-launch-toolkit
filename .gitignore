@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+packs/deliverables/*
+packs/ledger/receipts/
+packs/ledger/.lock
+.windmill/
+node_modules/
+.DS_Store
+*.egg-info/
+packs/facts/james-facts.json
+packs/facts/james-preferences.json
+packs/jobs/research/*.jsonl
+packs/ledger/*.jsonl
