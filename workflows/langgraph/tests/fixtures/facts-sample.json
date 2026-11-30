@@ -1,0 +1,11 @@
+{
+ "schema": "james-facts/1",
+ "candidate": "Sample Candidate",
+ "contact": {"phone": "(555) 123-4567"},
+ "facts": [
+  {"id": "F-SUM-01", "group": "summary", "label": "Scope", "value": "Ran a $65-95M annual revenue operation across four regions", "source": "synthetic sample", "confirmed": true}
+ ],
+ "open_questions": [
+  {"id": "Q1", "item": "Sample numbers", "bracket": "[NPS 45 to 65]", "question": "Are these right?", "confirmed": false}
+ ]
+}

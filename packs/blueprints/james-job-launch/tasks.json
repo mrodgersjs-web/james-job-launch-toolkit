@@ -1,0 +1,842 @@
+[
+  {
+    "id": "E1-T0",
+    "title": "Verify provisioned inputs",
+    "epic": "01-foundation",
+    "dependencies": [],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN the four resume templates are hashed THE SYSTEM SHALL match the recorded sha256 values exactly and fail with the path named when a file is missing or differs",
+      "WHEN the provisioned facts, rubric, research and root files are listed THE SYSTEM SHALL find every one and fail naming any missing path",
+      "WHEN .env.example is read THE SYSTEM SHALL declare JL_LLM_BASE_URL, JL_LLM_API_KEY, JL_LLM_MODEL, JL_GATE_HOST, MIROFISH_URL and ASIDE_SKILLS_DIR"
+    ],
+    "verify": [
+      "python3 bin/verify_inputs.py hashes",
+      "python3 bin/verify_inputs.py inputs",
+      "python3 bin/verify_inputs.py env_keys"
+    ],
+    "checkpoint": "step-01-verify-provisioned-inputs",
+    "files": [],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T1",
+    "title": "Create pyproject, pinned deps and a minimal CLI",
+    "epic": "01-foundation",
+    "dependencies": [
+      "E1-T0"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `uv lock && uv sync --frozen` runs THE SYSTEM SHALL exit 0 and install langgraph==1.2.24, pydantic==2.14.4, python-docx==1.2.0, httpx==0.29.0, pyyaml==6.0.4 and pytest==9.2.0 exactly as pins.json lists them",
+      "WHEN `uv run james-launch --help` runs THE SYSTEM SHALL exit 0 through the console script `james_launch.cli:main`",
+      "WHEN `uv run james-launch nosuch verb --json` runs THE SYSTEM SHALL exit 3 (usage)",
+      "WHEN pyproject.toml is read THE SYSTEM SHALL contain `[tool.pytest.ini_options]` with testpaths workflows/langgraph/tests and norecursedirs including packs, skills and bin"
+    ],
+    "verify": [
+      "uv lock && uv sync --frozen",
+      "uv run james-launch --help",
+      "status=0; uv run james-launch nosuch verb --json || status=$?; test \"$status\" -eq 3",
+      "grep -q 'langgraph==1.2.24' pyproject.toml && grep -q 'james_launch.cli:main' pyproject.toml",
+      "python3 bin/verify_inputs.py pyproject"
+    ],
+    "checkpoint": "step-02-create-pyproject-pinned-deps-and-a",
+    "files": [
+      "pyproject.toml",
+      "uv.lock",
+      "workflows/langgraph/james_launch/__init__.py",
+      "workflows/langgraph/james_launch/cli.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T2",
+    "title": "Build confirmed fact base and README",
+    "epic": "01-foundation",
+    "dependencies": [
+      "E1-T0"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `python3 bin/verify_inputs.py facts` runs THE SYSTEM SHALL find a list of facts each with id, value, source and a boolean confirmed field",
+      "WHEN a fact has confirmed false THE SYSTEM SHALL also list it as an open question id, never as a CLEAN-eligible fact",
+      "WHEN packs/facts/README.md is read THE SYSTEM SHALL state the sha256 of packs/templates/James-Loehr-Resume-v22.docx"
+    ],
+    "verify": [
+      "python3 bin/verify_inputs.py facts",
+      "grep -q '611b5b8e479826542d8c209cc183ae1b7b8f29f73b604d3a038e72fbb7b599ea' packs/facts/README.md"
+    ],
+    "checkpoint": "step-03-build-confirmed-fact-base-and-read",
+    "files": [
+      "packs/facts/james-facts.json",
+      "packs/facts/README.md"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T3",
+    "title": "Write preferences file and open questions",
+    "epic": "01-foundation",
+    "dependencies": [
+      "E1-T2"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN packs/facts/james-preferences.json is loaded THE SYSTEM SHALL carry sales_navigator, linkedin_tier and accepted_lanes keys with unknown values set to null",
+      "WHEN open-questions.md is read THE SYSTEM SHALL list questions Q23 to Q31 and the Fort Myers start date question"
+    ],
+    "verify": [
+      "python3 bin/verify_inputs.py preferences",
+      "grep -q 'Q31' packs/facts/open-questions.md",
+      "grep -qi 'Fort Myers' packs/facts/open-questions.md"
+    ],
+    "checkpoint": "step-04-write-preferences-file-and-open-qu",
+    "files": [
+      "packs/facts/james-preferences.json",
+      "packs/facts/open-questions.md"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T4",
+    "title": "Encode the 40-criterion rubric",
+    "epic": "01-foundation",
+    "dependencies": [
+      "E1-T0"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN criteria-40.json is loaded THE SYSTEM SHALL contain exactly 40 criteria, 5 in each of groups A to H, each with id, text, weight, source and anchor fields",
+      "WHEN the fit and actionability composites are read THE SYSTEM SHALL list fit as A,B,C,D,E,H1,H3,H5 and actionability as F,G,H2"
+    ],
+    "verify": [
+      "python3 bin/verify_inputs.py rubric"
+    ],
+    "checkpoint": "step-05-encode-the-40-criterion-rubric",
+    "files": [
+      "packs/rubric/criteria-40.json",
+      "packs/rubric/README.md"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T5",
+    "title": "Implement lint rules",
+    "epic": "01-foundation",
+    "dependencies": [
+      "E1-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN lint runs on text containing any banned phrase, an em dash, a dollar figure in an outward artifact or the string james-os THE SYSTEM SHALL report a FAIL naming the span",
+      "WHEN lint runs on text with '95% likely' lacking the exact disclaimer THE SYSTEM SHALL report a FAIL",
+      "WHEN lint runs on a JL_LLM_MODEL value containing flash THE SYSTEM SHALL report a FAIL",
+      "WHEN lint runs on files under tests/fixtures THE SYSTEM SHALL skip them as allowed exceptions"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_lint.py -q"
+    ],
+    "checkpoint": "step-06-implement-lint-rules",
+    "files": [
+      "workflows/langgraph/james_launch/lint.py",
+      "workflows/langgraph/tests/test_lint.py",
+      "workflows/langgraph/tests/fixtures/banned.md"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T7",
+    "title": "Implement LLM client with Flash rejection",
+    "epic": "01-foundation",
+    "dependencies": [
+      "E1-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN JL_LLM_MODEL contains flash in any case THE SYSTEM SHALL raise before any HTTP call",
+      "WHEN the endpoint errors THE SYSTEM SHALL return a BLOCKED:LLM result instead of raising into the graph",
+      "WHEN JL_LLM_MODE is stub THE SYSTEM SHALL return deterministic canned judgments with no HTTP call, for tests and the stubbed first-pack run"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_llm.py -q"
+    ],
+    "checkpoint": "step-07-implement-llm-client-with-flash-re",
+    "files": [
+      "workflows/langgraph/james_launch/llm.py",
+      "workflows/langgraph/tests/test_llm.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T6",
+    "title": "Implement deterministic scoring and tiers",
+    "epic": "01-foundation",
+    "dependencies": [
+      "E1-T1",
+      "E1-T4",
+      "E1-T7"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN a role is scored THE SYSTEM SHALL emit 40 score entries each with score 0-10, an evidence string and an na flag",
+      "WHEN a 9 or 10 lacks a fact id, posting quote or research record THE SYSTEM SHALL cap it at 8",
+      "WHEN fewer than 30 criteria are scored THE SYSTEM SHALL assign tier C with gap_to_9.reason undersourced",
+      "WHEN the same role record is scored twice THE SYSTEM SHALL reuse the cached scores keyed by the record hash",
+      "WHEN the scoring module scores the same fixture twice in stub mode THE SYSTEM SHALL write byte-identical shortlist and selected files into two separate temporary directories with no timestamp field (asserted in test_scoring.py)"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_scoring.py -q"
+    ],
+    "checkpoint": "step-08-implement-deterministic-scoring-an",
+    "files": [
+      "workflows/langgraph/james_launch/scoring.py",
+      "workflows/langgraph/tests/test_scoring.py",
+      "workflows/langgraph/tests/fixtures/role-sample.jsonl"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T1",
+    "title": "Define typed run state",
+    "epic": "02-graph",
+    "dependencies": [
+      "E1-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN JLState is imported THE SYSTEM SHALL expose the keys run_id, date, paths, facts, rubric, candidates, scored, selected, role_packs, kpis, holds, receipts and status_counts",
+      "WHEN a run id is minted twice in the same minute THE SYSTEM SHALL append -b to the second"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_state.py -q"
+    ],
+    "checkpoint": "step-09-define-typed-run-state",
+    "files": [
+      "workflows/langgraph/james_launch/state.py",
+      "workflows/langgraph/tests/test_state.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T2",
+    "title": "Implement gate_run transports and receipts",
+    "epic": "02-graph",
+    "dependencies": [
+      "E2-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN a gate binary exists locally THE SYSTEM SHALL run it with transport local and write a receipt with subject <artifact-id>:<sha12>",
+      "WHEN the binary is absent and JL_GATE_HOST is set THE SYSTEM SHALL send the artifact over ssh stdin and record transport ssh",
+      "WHEN neither is available THE SYSTEM SHALL write a DEFERRED receipt with transport none and never PASS",
+      "WHEN JL_GATE_MODE is offline THE SYSTEM SHALL return DEFERRED receipts with transport offline for s1gate, jev_image and jev_median3 without calling any local binary or ssh, even when a fake gate binary is on PATH",
+      "WHEN JL_ROOT is set THE SYSTEM SHALL write every receipt under <JL_ROOT>/packs and leave the repo tree unchanged"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_gates.py -q"
+    ],
+    "checkpoint": "step-10-implement-gate-run-transports-and",
+    "files": [
+      "workflows/langgraph/james_launch/gates.py",
+      "workflows/langgraph/tests/test_gates.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T3",
+    "title": "Implement resume build and fact audit",
+    "epic": "02-graph",
+    "dependencies": [
+      "E1-T0",
+      "E1-T2",
+      "E1-T5",
+      "E2-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN CLEAN text contains a numeral not in a confirmed fact THE SYSTEM SHALL write HOLD:FACT_AUDIT with the offending span and not write CLEAN.docx",
+      "WHEN CLEAN text contains a [bracket] THE SYSTEM SHALL fail the fact audit",
+      "WHEN a resume builds from packs/templates/James-Loehr-Resume-v22.docx THE SYSTEM SHALL keep the template file sha256 unchanged"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_resume.py -q",
+      "python3 bin/verify_inputs.py hashes"
+    ],
+    "checkpoint": "step-11-implement-resume-build-and-fact-au",
+    "files": [
+      "workflows/langgraph/james_launch/resume.py",
+      "workflows/langgraph/tests/test_resume.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T4",
+    "title": "Implement panel and MiroFish client",
+    "epic": "02-graph",
+    "dependencies": [
+      "E2-T2"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN composite >= 95 AND advance_rate_pct >= 95 (advance_rate_pct = 100 x seats with ADVANCE / 5) AND both Jev medians >= 0.90 THE SYSTEM SHALL set status PASS",
+      "WHEN four of five seats return ADVANCE THE SYSTEM SHALL record advance_rate_pct 80 and not PASS; WHEN five return ADVANCE it SHALL record 100",
+      "WHEN MiroFish is unreachable THE SYSTEM SHALL fall back to local_panel and set status DEFERRED_MIROFISH",
+      "WHEN three iterations end below the rule THE SYSTEM SHALL set HOLD and never PASS",
+      "WHEN verdict.json is written THE SYSTEM SHALL carry metric_type simulated_panel_composite and the exact disclaimer",
+      "WHEN JL_GATE_MODE is offline THE SYSTEM SHALL use local_panel with no HTTP call and set status DEFERRED_MIROFISH"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_panel.py -q"
+    ],
+    "checkpoint": "step-12-implement-panel-and-mirofish-clien",
+    "files": [
+      "workflows/langgraph/james_launch/panel.py",
+      "workflows/langgraph/tests/test_panel.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T5",
+    "title": "Implement outreach drafting",
+    "epic": "02-graph",
+    "dependencies": [
+      "E1-T5",
+      "E2-T2"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN a note is drafted THE SYSTEM SHALL keep it at 200 characters or fewer and a DM at 120 words or fewer",
+      "WHEN Sales Navigator is not confirmed THE SYSTEM SHALL set inmail to null",
+      "WHEN a message fails SlopMonster after 2 rewrites THE SYSTEM SHALL mark it FAIL"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_outreach.py -q"
+    ],
+    "checkpoint": "step-13-implement-outreach-drafting",
+    "files": [
+      "workflows/langgraph/james_launch/outreach.py",
+      "workflows/langgraph/tests/test_outreach.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T6",
+    "title": "Implement ledger with lock and KPI",
+    "epic": "02-graph",
+    "dependencies": [
+      "E2-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN two writers append at once THE SYSTEM SHALL serialize through packs/ledger/.lock and keep every row",
+      "WHEN kpi runs on the fixture ledger THE SYSTEM SHALL report interviews against target 2, response rate, networking share and next_change from the decision table",
+      "WHEN the ledger is empty THE SYSTEM SHALL return zeros with empty_ledger true"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_ledger.py workflows/langgraph/tests/test_kpi.py -q"
+    ],
+    "checkpoint": "step-14-implement-ledger-with-lock-and-kpi",
+    "files": [
+      "workflows/langgraph/james_launch/ledger.py",
+      "workflows/langgraph/james_launch/kpi.py",
+      "workflows/langgraph/tests/test_ledger.py",
+      "workflows/langgraph/tests/test_kpi.py",
+      "workflows/langgraph/tests/fixtures/ledger/"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T7",
+    "title": "Implement graph nodes",
+    "epic": "02-graph",
+    "dependencies": [
+      "E1-T6",
+      "E1-T7",
+      "E2-T3",
+      "E2-T4",
+      "E2-T5",
+      "E2-T6"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN discover reads a row failing the role schema THE SYSTEM SHALL drop it and write a lint FAIL receipt",
+      "WHEN a role posting is over 30 days old without recency_override THE SYSTEM SHALL label it knockout",
+      "WHEN fewer than 3 contacts cover 2 relationship categories THE SYSTEM SHALL set HOLD:CONTACTS naming the missing categories"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_nodes.py -q"
+    ],
+    "checkpoint": "step-15-implement-graph-nodes",
+    "files": [
+      "workflows/langgraph/james_launch/nodes.py",
+      "workflows/langgraph/tests/test_nodes.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T8",
+    "title": "Wire the StateGraph",
+    "epic": "02-graph",
+    "dependencies": [
+      "E2-T7"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN the graph runs on the fixture research THE SYSTEM SHALL write a per-role folder for every selected role including held ones",
+      "WHEN one role holds THE SYSTEM SHALL still complete every other role and reach pack"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_graph.py -q"
+    ],
+    "checkpoint": "step-16-wire-the-stategraph",
+    "files": [
+      "workflows/langgraph/james_launch/graph.py",
+      "workflows/langgraph/tests/test_graph.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T9",
+    "title": "Extend the CLI with every noun, envelope and exit codes",
+    "epic": "02-graph",
+    "dependencies": [
+      "E2-T8"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN any command runs with --json THE SYSTEM SHALL print the envelope with ok, noun, verb, exit, data, receipts, holds and generated_at",
+      "WHEN an unknown verb is given THE SYSTEM SHALL exit 3",
+      "WHEN the CLI help is listed THE SYSTEM SHALL expose no send or submit verb",
+      "WHEN JL_ROOT is set THE SYSTEM SHALL write deliverables, ledger, shortlist.jsonl and selected.json under <JL_ROOT>/packs, read provisioned inputs from the repo, and leave git status clean; process environment overrides .env",
+      "WHEN JL_GATE_MODE is offline and a fake gate binary is on PATH THE SYSTEM SHALL still record DEFERRED receipts",
+      "WHEN `run start` succeeds THE SYSTEM SHALL return data.run_id equal to the folder name under <JL_ROOT>/packs/deliverables"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_cli.py -q",
+      "status=0; uv run james-launch nosuch verb --json || status=$?; test \"$status\" -eq 3",
+      "uv run pytest -k \"lint or scoring\" -q"
+    ],
+    "checkpoint": "step-17-extend-the-cli-with-every-noun-env",
+    "files": [
+      "workflows/langgraph/james_launch/cli.py",
+      "workflows/langgraph/tests/test_cli.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T1",
+    "title": "Write front-door skill and routine contract",
+    "epic": "03-skills-installer-windmill",
+    "dependencies": [
+      "E2-T9"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN ROUTINE.md is read THE SYSTEM SHALL state the identity guard for james-loehr-b40ab069 with exit 4 and LINKEDIN:BLOCKED on any mismatch, login, checkpoint, CAPTCHA or HTTP 999",
+      "WHEN ROUTINE.md is read THE SYSTEM SHALL state the daily caps 10 notes or DMs, 15 follows, 5 comments and 3 contacts per company per 24 hours"
+    ],
+    "verify": [
+      "grep -q 'james-loehr-b40ab069' skills/james-launch/ROUTINE.md",
+      "grep -q 'LINKEDIN:BLOCKED' skills/james-launch/ROUTINE.md",
+      "uv run james-launch lint check --path skills/james-launch --json"
+    ],
+    "checkpoint": "step-18-write-front-door-skill-and-routine",
+    "files": [
+      "skills/james-launch/SKILL.md",
+      "skills/james-launch/ROUTINE.md"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T2",
+    "title": "Write jl step skills, part 1 of 2",
+    "epic": "03-skills-installer-windmill",
+    "dependencies": [
+      "E3-T1"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the skills folder is listed THE SYSTEM SHALL contain SKILL.md for jl-discover, jl-score40, jl-jd-reverse, jl-resume and jl-contacts",
+      "WHEN any of these SKILL.md files names a CLI command THE SYSTEM SHALL name exactly one noun-verb pair and its output file",
+      "WHEN lint runs over these files THE SYSTEM SHALL report no FAIL"
+    ],
+    "verify": [
+      "for s in discover score40 jd-reverse resume contacts; do test -f skills/jl-$s/SKILL.md || exit 1; done",
+      "uv run james-launch lint check --path skills --json"
+    ],
+    "checkpoint": "step-19-write-jl-step-skills-part-1-of-2",
+    "files": [
+      "skills/jl-discover/SKILL.md",
+      "skills/jl-score40/SKILL.md",
+      "skills/jl-jd-reverse/SKILL.md",
+      "skills/jl-resume/SKILL.md",
+      "skills/jl-contacts/SKILL.md"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T8",
+    "title": "Write jl step skills, part 2 of 2",
+    "epic": "03-skills-installer-windmill",
+    "dependencies": [
+      "E3-T2"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN the skills folder is listed THE SYSTEM SHALL contain SKILL.md for jl-outreach, jl-mirofish, jl-apply, jl-followup and jl-kpi",
+      "WHEN jl-apply/SKILL.md is read THE SYSTEM SHALL state that James submits applications himself",
+      "WHEN lint runs over these files THE SYSTEM SHALL report no FAIL"
+    ],
+    "verify": [
+      "for s in outreach mirofish apply followup kpi; do test -f skills/jl-$s/SKILL.md || exit 1; done",
+      "grep -qi 'James submits' skills/jl-apply/SKILL.md",
+      "uv run james-launch lint check --path skills --json"
+    ],
+    "checkpoint": "step-20-write-jl-step-skills-part-2-of-2",
+    "files": [
+      "skills/jl-outreach/SKILL.md",
+      "skills/jl-mirofish/SKILL.md",
+      "skills/jl-apply/SKILL.md",
+      "skills/jl-followup/SKILL.md",
+      "skills/jl-kpi/SKILL.md"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T3",
+    "title": "Verify the vendored Lucy corpus (documented exception)",
+    "epic": "03-skills-installer-windmill",
+    "dependencies": [
+      "E1-T0"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN skills/lucy-skills is listed THE SYSTEM SHALL contain exactly the 43 allowlisted files, no more and no fewer, and bin/verify_inputs.py lucy_allowlist SHALL print every missing and unexpected path and exit 1 on any difference",
+      "WHEN the folder is listed THE SYSTEM SHALL contain no state/ folder and no *.bak* file"
+    ],
+    "verify": [
+      "python3 bin/verify_inputs.py lucy_allowlist",
+      "test -z \"$(find skills/lucy-skills \\( -path '*state*' -o -name '*.bak*' \\) -print)\"",
+      "uv run pytest workflows/langgraph/tests/test_verify_inputs.py -q"
+    ],
+    "checkpoint": "step-21-verify-the-vendored-lucy-corpus-do",
+    "files": [
+      "skills/lucy-skills/** (vendored exception: exact 43-file allowlist in the Do text)",
+      "workflows/langgraph/tests/test_verify_inputs.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T4",
+    "title": "Verify vendored SlopMonster with its license (exception)",
+    "epic": "03-skills-installer-windmill",
+    "dependencies": [
+      "E1-T0"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN skills/slopmonster is listed THE SYSTEM SHALL contain exactly the 9 allowlisted files including LICENSE, no more and no fewer, and exit 1 naming any missing or unexpected path",
+      "WHEN deslop.py runs on clean sample text THE SYSTEM SHALL exit 0"
+    ],
+    "verify": [
+      "python3 bin/verify_inputs.py slop_allowlist",
+      "python3 bin/verify_inputs.py license",
+      "D=$(mktemp); echo 'James led airport operations across twelve sites.' > \"$D\" && python3 skills/slopmonster/tools/deslop.py \"$D\""
+    ],
+    "checkpoint": "step-22-verify-vendored-slopmonster-with-i",
+    "files": [
+      "skills/slopmonster/** (vendored exception: exact 9-file allowlist in the Do text)"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T9",
+    "title": "Add validate research and validate shortlist commands",
+    "epic": "03-skills-installer-windmill",
+    "dependencies": [
+      "E2-T9"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `validate research --in <dir>` reads rows THE SYSTEM SHALL check every role row against the design role schema (id, company, title, url, posted_date, verified_at as a UTC ISO 8601 datetime with the committed Z forms, must_haves, lane), reject duplicate ids, and exit 1 naming each bad row",
+      "WHEN `validate shortlist` reads packs/jobs/shortlist.jsonl and selected.json THE SYSTEM SHALL require 40 score entries per row, tiers A, B or C, at most 10 selected, and selected.shortfall equal to the integer max(0, 10 - count of selected tier A or B roles); tier C never fills by default and a flagged tier C fill does not reduce shortfall when that count is below 10, else exit 1",
+      "WHEN validation fails THE SYSTEM SHALL preserve the failing exit code in both the process status and the envelope exit field"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_validate_research.py -q",
+      "uv run james-launch validate research --in packs/jobs/research --json",
+      "D=$(mktemp); status=0; uv run james-launch validate research --in workflows/langgraph/tests/fixtures/bad-research --json > \"$D\" || status=$?; test \"$status\" -eq 1 && python3 bin/verify_inputs.py envelope \"$D\" 1"
+    ],
+    "checkpoint": "step-23-add-validate-research-and-validate",
+    "files": [
+      "workflows/langgraph/james_launch/validate.py",
+      "workflows/langgraph/james_launch/cli.py",
+      "workflows/langgraph/tests/test_validate_research.py",
+      "workflows/langgraph/tests/fixtures/bad-research/slice-x.jsonl",
+      "workflows/langgraph/tests/fixtures/bad-shortlist/shortlist.jsonl"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T10",
+    "title": "Add validate pack command with receipt checks",
+    "epic": "03-skills-installer-windmill",
+    "dependencies": [
+      "E3-T9"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `validate pack --dir <deliverables> --run <run-id> --ledger <ledger-dir>` runs THE SYSTEM SHALL use --run (else the newest run id in <ledger-dir>/runs.jsonl), require PACK.md in that run folder and ignore older run folders; on failure the envelope names the error identifier (missing_receipt, wrong_metric_type, stale_pack) and the offending path",
+      "WHEN a role verdict.json is read THE SYSTEM SHALL require metric_type simulated_panel_composite, a status in PASS, HOLD, FAIL or DEFERRED_*, and every listed receipt path to exist, else exit 1 with error identifier missing_receipt naming the missing path",
+      "WHEN PACK.md belongs to an older run id than the current run THE SYSTEM SHALL exit 1 with error identifier stale_pack"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_validate_pack.py -q",
+      "D=$(mktemp); status=0; uv run james-launch validate pack --dir workflows/langgraph/tests/fixtures/bad-pack --run fixture-run-1 --ledger workflows/langgraph/tests/fixtures/bad-pack/ledger --json > \"$D\" || status=$?; test \"$status\" -eq 1 && python3 bin/verify_inputs.py envelope \"$D\" 1 missing_receipt"
+    ],
+    "checkpoint": "step-24-add-validate-pack-command-with-rec",
+    "files": [
+      "workflows/langgraph/james_launch/validate.py",
+      "workflows/langgraph/tests/test_validate_pack.py",
+      "workflows/langgraph/tests/fixtures/bad-pack/"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T6",
+    "title": "Create Windmill config, compose and validator",
+    "epic": "03-skills-installer-windmill",
+    "dependencies": [
+      "E2-T9"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN validate.py runs THE SYSTEM SHALL confirm wmill.yaml has nonDottedPaths true, every flow lives under f/james_launch/<name>__flow/flow.yaml and every schedule has a 6-field cron and enabled false",
+      "WHEN validate.py runs on a fixture schedule with enabled true or a 5-field cron THE SYSTEM SHALL exit non-zero",
+      "WHEN docker-compose.yml is read THE SYSTEM SHALL pin image ghcr.io/windmill-labs/windmill:1.891.0"
+    ],
+    "verify": [
+      "uv run python workflows/windmill/validate.py",
+      "grep -q 'ghcr.io/windmill-labs/windmill:1.891.0' workflows/windmill/docker-compose.yml",
+      "uv run pytest workflows/langgraph/tests/test_windmill_validate.py -q"
+    ],
+    "checkpoint": "step-25-create-windmill-config-compose-and",
+    "files": [
+      "workflows/windmill/wmill.yaml",
+      "workflows/windmill/docker-compose.yml",
+      "workflows/windmill/README.md",
+      "workflows/windmill/validate.py",
+      "workflows/langgraph/tests/test_windmill_validate.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T11",
+    "title": "Create Windmill flows and schedules, schedules off",
+    "epic": "03-skills-installer-windmill",
+    "dependencies": [
+      "E3-T6"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN validate.py runs THE SYSTEM SHALL find daily, weekly_review and artifact_gate flows and two schedules, all enabled false",
+      "WHEN the scripts folder is read THE SYSTEM SHALL contain the three named readable scripts (daily.sh, weekly.sh, artifact_gate.sh), each with its .script.yaml and .script.lock sidecars, each invoking bin/james-launch with only draft-safe verbs and none containing send, submit, publish or post (bin/verify_inputs.py windmill_scripts)"
+    ],
+    "verify": [
+      "uv run python workflows/windmill/validate.py",
+      "test \"$(find workflows/windmill/f/james_launch -name flow.yaml | wc -l | tr -d ' ')\" -eq 3",
+      "python3 bin/verify_inputs.py windmill_scripts"
+    ],
+    "checkpoint": "step-26-create-windmill-flows-and-schedule",
+    "files": [
+      "workflows/windmill/f/james_launch/folder.meta.yaml",
+      "workflows/windmill/f/james_launch/{daily,weekly_review,artifact_gate}__flow/flow.yaml (3)",
+      "workflows/windmill/f/james_launch/scripts/{daily,weekly,artifact_gate}.sh + .script.yaml + .script.lock (9, generated triples)",
+      "workflows/windmill/f/james_launch/{weekday_morning,weekly}.schedule.yaml (2)"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T5",
+    "title": "Write bin launcher, installers and verifier",
+    "epic": "03-skills-installer-windmill",
+    "dependencies": [
+      "E2-T9",
+      "E3-T1",
+      "E3-T6",
+      "E3-T9",
+      "E3-T10"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN bin/install.sh runs on macOS THE SYSTEM SHALL run uv sync --frozen, copy (not symlink) skills into the target Aside skills folder and run doctor",
+      "WHEN git, Python 3.11+ or uv is missing THE SYSTEM SHALL stop with a named message",
+      "WHEN bin/verify.sh runs THE SYSTEM SHALL run pytest, lint, doctor, the Windmill schema check, the four-folder and no-license check, and research and pack validation on stubs plus shortlist validation when packs/jobs/shortlist.jsonl exists (E4-T2 creates it), and exit 0 only if all pass"
+    ],
+    "verify": [
+      "test -x bin/verify.sh && test -x bin/james-launch && bin/james-launch --help >/dev/null",
+      "ASIDE_SKILLS_DIR=$(mktemp -d) bash bin/install.sh --dry-run",
+      "grep -q 'uv sync --frozen' bin/install.ps1",
+      "uv run james-launch doctor check --json",
+      "grep -q 'validate pack' bin/verify.sh && grep -q 'windmill/validate.py' bin/verify.sh"
+    ],
+    "checkpoint": "step-27-write-bin-launcher-installers-and",
+    "files": [
+      "bin/james-launch",
+      "bin/install.ps1",
+      "bin/install.sh",
+      "bin/verify.sh"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T7",
+    "title": "Update top-level docs and run the full gate",
+    "epic": "03-skills-installer-windmill",
+    "dependencies": [
+      "E3-T5",
+      "E3-T6",
+      "E3-T8",
+      "E3-T10",
+      "E3-T11"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN the repo root is enumerated with Python, excluding only .git and .venv, THE SYSTEM SHALL find exactly bin, packs, skills and workflows",
+      "WHEN the repo root is listed THE SYSTEM SHALL contain no top-level LICENSE file",
+      "WHEN bin/verify.sh runs THE SYSTEM SHALL exit 0"
+    ],
+    "verify": [
+      "python3 bin/verify_inputs.py four_folders",
+      "grep -q 'james-loehr-b40ab069' AGENTS.md && grep -q 'Never submit an application' AGENTS.md && test -f CLAUDE.md",
+      "bash bin/verify.sh"
+    ],
+    "checkpoint": "step-28-update-top-level-docs-and-run-the",
+    "files": [
+      "README.md"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T1",
+    "title": "Validate the committed research rows",
+    "epic": "04-first-pack",
+    "dependencies": [
+      "E1-T0",
+      "E3-T9"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `validate research` runs on packs/jobs/research THE SYSTEM SHALL report data.count equal to 40 valid role rows and exit 0",
+      "WHEN a people row is read THE SYSTEM SHALL carry linkedin_verified false in this build",
+      "WHEN packs/jobs/research/README.md is read THE SYSTEM SHALL record the row count and that live research refresh is a launch checklist item"
+    ],
+    "verify": [
+      "D=$(mktemp); uv run james-launch validate research --in packs/jobs/research --json > \"$D\"; python3 bin/verify_inputs.py envelope \"$D\" 0 && grep -q '\"count\": 40' \"$D\"",
+      "python3 bin/verify_inputs.py people packs/jobs/research",
+      "grep -q '40' packs/jobs/research/README.md && grep -qi 'launch checklist' packs/jobs/research/README.md"
+    ],
+    "checkpoint": "step-29-validate-the-committed-research-ro",
+    "files": [
+      "packs/jobs/research/README.md"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T2",
+    "title": "Score the committed rows with a stubbed LLM",
+    "epic": "04-first-pack",
+    "dependencies": [
+      "E1-T6",
+      "E3-T9",
+      "E4-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `score file` runs on the research folder with JL_LLM_MODE stub and no JL_ROOT THE SYSTEM SHALL report data.count 40 and write the repo files packs/jobs/shortlist.jsonl and packs/jobs/selected.json",
+      "WHEN `validate shortlist` runs THE SYSTEM SHALL exit 0, which proves 40 scores per row, at most 10 selected and a correct shortfall"
+    ],
+    "verify": [
+      "D=$(mktemp -d); s=0; JL_LLM_MODE=stub JL_GATE_MODE=offline uv run james-launch score file --in packs/jobs/research --json > \"$D/env.json\" || s=$?; { test $s -eq 0 || test $s -eq 2; }; python3 bin/verify_inputs.py envelope \"$D/env.json\" $s; grep -q '\"count\": 40' \"$D/env.json\"",
+      "uv run james-launch validate shortlist --json"
+    ],
+    "checkpoint": "step-30-score-the-committed-rows-with-a-st",
+    "files": [
+      "packs/jobs/shortlist.jsonl",
+      "packs/jobs/selected.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T3",
+    "title": "Run the graph end to end on stubs",
+    "epic": "04-first-pack",
+    "dependencies": [
+      "E2-T8",
+      "E3-T4",
+      "E3-T10",
+      "E4-T2"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN run start --stage all runs with stubbed LLM, no gate host and an unreachable MiroFish THE SYSTEM SHALL exit 0 or 2 (never 1, 3 or 4) and the envelope exit SHALL equal the process status",
+      "WHEN `validate pack --dir <JL_ROOT>/packs/deliverables --run <run-id> --ledger <JL_ROOT>/packs/ledger` runs on that run THE SYSTEM SHALL exit 0 or 2, proving PACK.md for the current run id and every receipt path exists",
+      "WHEN no gate host is set THE SYSTEM SHALL record DEFERRED receipts and no role PASS"
+    ],
+    "verify": [
+      "uv run pytest workflows/langgraph/tests/test_first_pack_stub.py -q",
+      "D=$(mktemp -d); s=0; JL_LLM_MODE=stub JL_GATE_MODE=offline JL_ROOT=\"$D/root\" MIROFISH_URL=http://127.0.0.1:9 uv run james-launch run start --stage all --json > \"$D/env.json\" || s=$?; { test $s -eq 0 || test $s -eq 2; }; python3 bin/verify_inputs.py envelope \"$D/env.json\" $s; R=$(python3 bin/verify_inputs.py run_id \"$D/env.json\"); s=0; uv run james-launch validate pack --dir \"$D/root/packs/deliverables\" --run \"$R\" --ledger \"$D/root/packs/ledger\" --json > \"$D/vp.json\" || s=$?; { test $s -eq 0 || test $s -eq 2; }"
+    ],
+    "checkpoint": "step-31-run-the-graph-end-to-end-on-stubs",
+    "files": [
+      "workflows/langgraph/tests/test_first_pack_stub.py"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E5-T2",
+    "title": "Record evidence for every task before release",
+    "epic": "05-ship",
+    "dependencies": [
+      "E3-T7",
+      "E4-T3"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN EVIDENCE.md is read THE SYSTEM SHALL contain a table row starting `| <id> |` for every task id in tasks.json",
+      "WHEN EVIDENCE.md is read THE SYSTEM SHALL list the install claim as UNVERIFIED_ON_WINDOWS until James's installer run is recorded",
+      "WHEN EVIDENCE.md is read THE SYSTEM SHALL carry a Launch checklist section, separate from build evidence"
+    ],
+    "verify": [
+      "python3 bin/verify_inputs.py evidence EVIDENCE.md packs/blueprints/james-job-launch/tasks.json",
+      "grep -q 'UNVERIFIED_ON_WINDOWS' EVIDENCE.md",
+      "grep -q '^## Launch checklist' EVIDENCE.md"
+    ],
+    "checkpoint": "step-32-record-evidence-for-every-task-bef",
+    "files": [
+      "EVIDENCE.md"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E5-T1",
+    "title": "Prepare release: tag v0.1.0 locally, no push",
+    "epic": "05-ship",
+    "dependencies": [
+      "E5-T2"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN the release step completes THE SYSTEM SHALL have a local annotated tag v0.1.0 on the single status commit that passed bin/verify.sh after the status write-back, with a clean working tree",
+      "WHEN the build finishes THE SYSTEM SHALL have made no network call (sandbox-denied; the allowlist names no network command)"
+    ],
+    "verify": [
+      "test -z \"$(git status --porcelain)\"",
+      "test \"$(git rev-list -n1 v0.1.0)\" = \"$(git rev-parse HEAD)\"",
+      "python3 bin/verify_inputs.py evidence EVIDENCE.md packs/blueprints/james-job-launch/tasks.json"
+    ],
+    "checkpoint": "step-33-prepare-release-tag-v0-1-0-locally",
+    "files": [],
+    "status": "pending"
+  }
+]

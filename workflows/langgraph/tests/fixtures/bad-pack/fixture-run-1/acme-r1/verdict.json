@@ -1,0 +1,1 @@
+{"role_id": "acme-r1", "metric_type": "simulated_panel_composite", "disclaimer": "Simulated hiring-panel composite; not a real-world hiring probability.", "mode": "mirofish", "status": "HOLD", "receipts": ["receipts/01-deslop.json"]}

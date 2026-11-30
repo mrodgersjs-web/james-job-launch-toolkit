@@ -1,0 +1,187 @@
+{
+  "resolved_at": "2026-11-30",
+  "python_requires": ">=3.11,<4.0",
+  "python_recommended_windows": "3.12.16",
+  "python_current_stable": {
+    "3.12": "3.12.16",
+    "3.13": "3.13.18"
+  },
+  "uv_version": "0.13.10",
+  "uv_windows_install_command": "powershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/0.13.10/install.ps1 | iex\"",
+  "uv_windows_install_latest_command": "powershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"",
+  "llm_client_recommendation": {
+    "recommended": "httpx==0.29.0 (direct OpenAI-compatible /chat/completions) or openai==3.60.0 + langgraph==1.2.24",
+    "avoid_unless_needed": "langchain-openai==1.8.5",
+    "rationale": "james-job-launch uses a plain StateGraph calling an OpenAI-compatible endpoint via JL_LLM_BASE_URL without LangChain Runnable/ChatModel abstractions; omitting langchain-openai avoids tiktoken>=0.7.0 and extra LangChain wrapper churn, while langchain-core 1.8.5 already ships with langgraph 1.2.24 and depends on httpx>=0.23.0."
+  },
+  "packages": {
+    "langgraph": {
+      "version": "1.2.24",
+      "spec": "==1.2.24",
+      "release_date": "2026-11-20",
+      "requires_python": ">=3.10",
+      "source": "https://pypi.org/pypi/langgraph/json",
+      "verified": true
+    },
+    "langgraph-checkpoint": {
+      "version": "4.3.2",
+      "spec": "==4.3.2",
+      "release_date": "2026-11-14",
+      "requires_python": ">=3.10",
+      "source": "https://pypi.org/pypi/langgraph-checkpoint/json",
+      "verified": true
+    },
+    "langgraph-checkpoint-sqlite": {
+      "version": "3.1.3",
+      "spec": "==3.1.3",
+      "release_date": "2026-10-30",
+      "requires_python": ">=3.10",
+      "source": "https://pypi.org/pypi/langgraph-checkpoint-sqlite/json",
+      "verified": true,
+      "windows_caveat": "Depends on sqlite-vec>=0.1.6; sqlite-vec 0.1.9 publishes py3-none-win_amd64.whl only (no win_arm64 wheel)."
+    },
+    "langchain-core": {
+      "version": "1.8.5",
+      "spec": "==1.8.5",
+      "release_date": "2026-11-25",
+      "requires_python": "<4.0.0,>=3.11.0",
+      "source": "https://pypi.org/pypi/langchain-core/json",
+      "verified": true
+    },
+    "langchain-openai": {
+      "version": "1.8.5",
+      "spec": "==1.8.5",
+      "release_date": "2026-11-19",
+      "requires_python": "<4.0.0,>=3.11.0",
+      "source": "https://pypi.org/pypi/langchain-openai/json",
+      "verified": true,
+      "optional_alternative": true
+    },
+    "openai": {
+      "version": "3.60.0",
+      "spec": "==3.60.0",
+      "release_date": "2026-11-26",
+      "requires_python": ">=3.10",
+      "source": "https://pypi.org/pypi/openai/json",
+      "verified": true,
+      "notes": "openai 3.60.0 depends on httpx2<3,>=2.12.0; optional if calling /chat/completions directly via httpx==0.29.0."
+    },
+    "pydantic": {
+      "version": "2.14.4",
+      "spec": "==2.14.4",
+      "release_date": "2026-11-19",
+      "requires_python": ">=3.10",
+      "source": "https://pypi.org/pypi/pydantic/json",
+      "verified": true
+    },
+    "python-docx": {
+      "version": "1.2.0",
+      "spec": "==1.2.0",
+      "release_date": "2025-06-16",
+      "requires_python": ">=3.9",
+      "source": "https://pypi.org/pypi/python-docx/json",
+      "verified": true,
+      "stale": true,
+      "stale_reason": "Last PyPI release 2025-06-16 (>12 months old as of 2026-11-30); remains the maintained stable release, backed by lxml 6.2.1 with prebuilt Windows wheels."
+    },
+    "httpx": {
+      "version": "0.29.0",
+      "spec": "==0.29.0",
+      "release_date": "2026-11-26",
+      "requires_python": ">=3.10",
+      "source": "https://pypi.org/pypi/httpx/json",
+      "verified": true,
+      "prerelease_ignored": "1.0.dev6"
+    },
+    "pyyaml": {
+      "version": "6.0.4",
+      "spec": "==6.0.4",
+      "release_date": "2026-11-20",
+      "requires_python": ">=3.10",
+      "source": "https://pypi.org/pypi/pyyaml/json",
+      "verified": true
+    },
+    "pytest": {
+      "version": "9.2.0",
+      "spec": "==9.2.0",
+      "release_date": "2026-10-27",
+      "requires_python": ">=3.10",
+      "source": "https://pypi.org/pypi/pytest/json",
+      "verified": true
+    },
+    "uv": {
+      "version": "0.13.10",
+      "spec": "==0.13.10",
+      "release_date": "2026-11-24",
+      "requires_python": ">=3.8",
+      "source": "https://pypi.org/pypi/uv/json",
+      "verified": true
+    },
+    "wmill": {
+      "version": "1.892.0",
+      "spec": "==1.892.0",
+      "release_date": "2026-11-30",
+      "requires_python": "<4.0,>=3.11",
+      "source": "https://pypi.org/pypi/wmill/json",
+      "verified": true,
+      "notes": "Python client library for Windmill API; CLI tool is npm package windmill-cli@1.892.0."
+    }
+  },
+  "windmill": {
+    "image_tag": "ghcr.io/windmill-labs/windmill:1.891.0",
+    "image_digest": "sha256:a0fa7b702420767c2af0d6f14f511f8dd3f77d93b2edb484730952cd4d776eb5",
+    "extra_image_tag": "ghcr.io/windmill-labs/windmill-extra:1.891.0",
+    "caddy_image_tag": "ghcr.io/windmill-labs/caddy-l4:2.11.4-1",
+    "postgres_image_tag": "postgres:18",
+    "latest_github_release": "v1.892.0",
+    "latest_github_release_note": "GitHub tag v1.892.0 (2026-11-30) had not yet published a GHCR container manifest (HTTP 404 on ghcr.io/v2/windmill-labs/windmill/manifests/1.892.0); 1.891.0 (2026-11-29) is the newest published, verified GHCR tag (no leading v prefix).",
+    "cli_npm_package": "windmill-cli",
+    "cli_version": "1.892.0",
+    "cron_has_seconds": true,
+    "cron_fields": 6,
+    "cron_format": "second minute hour day_of_month month day_of_week",
+    "raw_sync_server_env_var": null,
+    "raw_sync_server_env_var_verified": true,
+    "raw_sync_mechanism": "No Windmill server environment variable auto-syncs a local raw-sync directory; workspace items live in Postgres and are synced from disk via `wmill sync push --yes --include-schedules` (with `wmill.yaml` in the sync root). Host repo files are mounted into `windmill_worker` via Docker Compose volumes (plus `WHITELIST_ENVS` for passed-through worker env vars).",
+    "raw_sync_layout": {
+      "workspace_prefix_rule": "All workspace items must live under f/<folder_name>/ (with f/<folder_name>/folder.meta.yaml) or u/<username>/",
+      "flow_dir_dotted": "f/<folder>/<flow_name>.flow/flow.yaml",
+      "flow_dir_non_dotted": "f/<folder>/<flow_name>__flow/flow.yaml",
+      "script_files": [
+        "f/<folder>/<script_name>.<ext>",
+        "f/<folder>/<script_name>.script.yaml",
+        "f/<folder>/<script_name>.script.lock"
+      ],
+      "schedule_file": "f/<folder>/<schedule_name>.schedule.yaml",
+      "config_file": "wmill.yaml",
+      "sync_push_command": "npx --yes windmill-cli@1.892.0 sync push --yes --include-schedules --workspace <workspace> --base-url http://127.0.0.1:8000 --token <token>"
+    },
+    "docker_compose_services": [
+      "db",
+      "windmill_server",
+      "windmill_worker",
+      "windmill_worker_native",
+      "windmill_extra",
+      "caddy"
+    ],
+    "minimal_local_compose_services": [
+      "db",
+      "windmill_server",
+      "windmill_worker",
+      "windmill_worker_native"
+    ],
+    "verified": true,
+    "sources": [
+      "https://api.github.com/repos/windmill-labs/windmill/releases/latest",
+      "https://ghcr.io/v2/windmill-labs/windmill/tags/list",
+      "https://raw.githubusercontent.com/windmill-labs/windmill/main/docker-compose.yml",
+      "https://raw.githubusercontent.com/windmill-labs/windmill/main/openflow.openapi.yaml",
+      "https://raw.githubusercontent.com/windmill-labs/windmill/main/backend/windmill-api/openapi.yaml",
+      "https://www.windmill.dev/docs/advanced/local_development.md",
+      "https://www.windmill.dev/docs/advanced/cli/sync.md",
+      "https://www.windmill.dev/docs/advanced/cli/wmill-yaml-reference",
+      "https://www.windmill.dev/docs/core_concepts/scheduling.md",
+      "https://www.windmill.dev/docs/core_concepts/environment_variables.md"
+    ]
+  }
+}
