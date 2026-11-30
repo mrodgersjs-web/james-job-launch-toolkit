@@ -1,0 +1,9 @@
+summary: Check local deliverables
+value:
+  modules:
+    - id: artifact_gate
+      value:
+        type: script
+        path: f/james_launch/scripts/artifact_gate
+        input_transforms: {}
+schema: {type: object, properties: {}, required: []}

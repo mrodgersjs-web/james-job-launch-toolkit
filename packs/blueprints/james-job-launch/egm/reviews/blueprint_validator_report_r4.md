@@ -1,0 +1,7 @@
+# Blueprint validator report, round 4 (2026-11-30)
+
+Validator: the-architect `blueprint-validator`, fresh context, model pin chatgpt-pool/openai-codex/gpt-6.2-sol, read-only. VERDICT: FAIL. COUNTS: Blocker 8 | Major 5 | Minor 2.
+
+Blockers: (1) E1-T0 checkpoint commits on a clean tree; (2) advance rate defined as a 0 to 1 ratio but gated at 95 (unit bug, also in the design); (3) E3-T9 validator wants a date for verified_at while the provisioned rows carry ISO datetimes; (4) shortfall contract differs between producer and validator (string vs integer); (5) the Windmill no-send grep passes on an empty or missing scripts directory; (6) the stubbed full run can still reach local gates and the real ledger, and section 20.1 aborts on a permitted score exit 2; (7) E5-T1 asserts a clean tree after the runner writes status into the tracked manifest; (8) the offline release gate queries the remote and reads failure as no push.
+Majors: (1) the foundation epic still lists scoring determinism under E1-T0 and has an unterminated path span; (2) the bad-pack CLI test can pass on a missing ledger; (3) Windmill sidecars (.script.lock) unspecified and bin/james-launch is not invoked at creation; (4) the launch sequence never commits the real pack into a tag; (5) the allowlist grants general python3 and uv run execution.
+Minors: 33-row sentence not in E5-T2's Do; the Windmill exception sits in the epic footer.

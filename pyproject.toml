@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "james-launch"
+version = "0.1.0"
+description = "James Loehr job launch package: LangGraph spine and CLI (drafts only, no send capability)"
+requires-python = ">=3.11,<4.0"
+dependencies = [
+    "langgraph==1.2.24",
+    "langchain-core==1.8.5",
+    "pydantic==2.14.4",
+    "python-docx==1.2.0",
+    "httpx==0.29.0",
+    "pyyaml==6.0.4",
+    "pytest==9.2.0",
+    "docx2pdf ; sys_platform == 'win32'",
+]
+
+[project.scripts]
+james-launch = "james_launch.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["workflows/langgraph"]
+include = ["james_launch*"]
+
+[tool.pytest.ini_options]
+testpaths = ["workflows/langgraph/tests"]
+cache_dir = ".venv/pytest-cache"
+norecursedirs = ["packs", "skills", "bin", ".git", ".venv", "node_modules"]
